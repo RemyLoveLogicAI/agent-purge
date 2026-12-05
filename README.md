@@ -1,14 +1,14 @@
 <div align="center">
 
 <p>
-  <img src="web/assets/logo.svg" width="72" height="72" alt="agent-purge logo" />
+  <img src="web/assets/logo.svg" width="68" height="68" alt="agent-purge logo" />
 </p>
 
 # agent-purge
 
-**一份人设，统一接管本机多个 coding agent。**
+**One persona to govern multiple coding agents.**
 
-[English](README.en.md) | [日本語](README.ja.md) | 简体中文
+English | [日本語](README.ja.md) | [简体中文](README.zh.md)
 
 [![npm](https://img.shields.io/npm/v/agent-purge)](https://www.npmjs.com/package/agent-purge)
 [![stars](https://img.shields.io/github/stars/ZiChuanLan/agent-purge)](https://github.com/ZiChuanLan/agent-purge/stargazers)
@@ -20,135 +20,106 @@
   </a>
 </p>
 
-[文档站](https://zichuanlan.github.io/agent-purge/) · [快速开始](#快速开始) · [界面一览](#界面一览) · [人设与模式](#人设与模式) · [应用范围](#应用范围) · [支持情况](#支持情况) · [暂停与卸载](#暂停与卸载) · [免责与合规声明](#免责与合规声明)
+[Docs](https://zichuanlan.github.io/agent-purge/en/) · [Quick Start](#quick-start) · [Personas & Modes](#personas-and-modes) · [Application Scopes](#application-scopes) · [Supported Harnesses](#supported-harnesses) · [Pause & Uninstall](#pause-and-uninstall) · [Legal & Disclaimer](#legal-and-disclaimer)
 
 </div>
 
-agent-purge 是一个本地提示词与人设编排控制台，为 Pi、Codex、Claude Code、OpenCode、Qwen Code、Kiro CLI 等执行器提供统一的人设管理入口。你可以在浏览器控制台中点击切换，也可以直接用命令行启动；每个宿主仍完整保留自己的模型、工具与工作流。
+**agent-purge** is a local prompt configuration and persona orchestration tool that provides a unified persona gateway for coding agents such as Codex, Claude Code, OpenCode, pi, DeepSeek Harness, WorkBuddy, and Kilo Code. You can configure everything through a modern Web dashboard or launch agents directly via CLI; each harness retains its native tools, models, and workflows.
 
-## 核心能力
+## Key Capabilities
 
-- **一份人设，多端入口**：CLI 与 Web 共用同一份人设库与账本，支持单次启动、常驻配置、会话内 `/purge` 热切与按目录写入项目规则。
-- **能力诚实、分家自治**：默认跟随全局人设与改写力度，也可按工具单独覆写；界面严格按各家实测支持度展示可用通道与力度，不摆假开关。
-- **支持热切，也明示边界**：Pi / omp / OpenCode / dsh 等具备每轮回调的动态通道下一轮即生效；静态配置或启动参数入口明示需新开会话。
-- **文件共享与原子可逆**：项目规则按 `AGENTS.md` / `CLAUDE.md` / `QWEN.md` 文件共享托管，支持写入前 diff 预览与 SHA 冲突检测；每次写入均保留原字节 `stash` 快照，随时可逐位撤回。
-- **零生产依赖、本地优先**：无外部后端、不上传配置，数据保存在独立目录（默认 `~/.agent-purge/`），升级不覆盖用户人设。
+- **Single configuration, multiple entry points**: CLI and Web dashboard share unified persona and armed state, supporting single-shot launches, persistent host configs, session extensions, and project-level rule files.
+- **Per-harness autonomy**: Harnesses follow global settings by default, or can be assigned individual personas and injection modes.
+- **Hot-switching with transparent boundaries**: Harnesses with per-turn dynamic callbacks reflect prompt updates on the next turn; static configuration entry points require a new session.
+- **Traceable and reversible changes**: Complete ledger tracking of managed files and stashed backups. User modifications are preserved and recovery conflicts produce explicit reports without data corruption.
+- **Local-first, zero production dependencies**: No external cloud service required. Personas and states are stored locally; updates never overwrite user configurations.
 
-## 快速开始
+## Quick Start
 
-需要 **Node.js 20+**，并先在本机安装你要管理的 coding agent。
+Requires **Node.js 20+** and your target coding agents installed locally.
 
 ```bash
 npm install -g agent-purge
 agent-purge web
 ```
 
-也可以直接运行 `npx agent-purge web`，无需全局安装。
-
-1. 在 **「人设库」** 编辑起步模板或新建人设（支持从 GitHub 仓库或本地目录批量拉取）。
-2. 回到 **「控制台」** 选择人设与默认力度、保存设置，打开目标工具开关或点开右侧详情工作区调优通道。
-3. 在 **「规则文件」** 为指定项目目录或全局配置目录追加规则块（默认在原文件末尾 append，随时可无损移除）。
-
-控制台默认监听 `http://127.0.0.1:7788`；若端口被系统保留或占用，会自动顺延至 `7890–7909` 空闲端口并打开独立桌面窗口。桌面端是单例：重复双击只会把已打开的窗口叫到前台，不会再开第二个服务或第二个页面；关窗行为（退出/留在后台、是否需要确认）与 WebDAV 备份在「设置」页调整，改完立即生效。首次启动不会自动接管任何工具。
-
-## 界面一览
-
-![agent-purge 控制台总览](docs/images/console-desktop.png)
-
-![agent-purge 工具详情与安全试跑](docs/images/console-detail.png)
-
-系统提示词接管在 **「控制台」**；项目目录及各家全局规则文件（`AGENTS.md` / `CLAUDE.md` / `QWEN.md` / `CRUSH.md` / `.clinerules` / `.roorules`）统一在 **「规则文件」** 页按作用范围与指定人设写入。
-
-![agent-purge 规则文件](docs/images/project-rules.png)
-
-[查看移动端窄屏布局](docs/images/console-mobile.png)
-
-<details>
-<summary>其他安装方式：Windows 安装器、便携包与无桌面环境</summary>
-
-| 形式 | 运行要求 | 适用场景 |
-|---|---|---|
-| npm | Node.js 20+ | 用 npm 安装与升级 |
-| `agent-purge-<版本>-setup.exe` | Windows，外部 Node.js 20+ | 图形安装和卸载 |
-| `agent-purge-<版本>.zip` | Windows，外部 Node.js 20+ | 解压后使用 |
-| `agent-purge.exe` | Windows x64，自带运行时 | 无需另装 Node 的独立便携版 |
-| `agent-purge-<版本>-darwin-arm64.dmg` / `x64.dmg` | macOS 12+（Apple Silicon / Intel，自带运行时） | 未签名 `.app` 磁盘镜像，拖入 `/Applications` 后首次需右键「打开」或 `xattr -cr` 放行 |
-| `agent-purge-<版本>-linux-x64` / `-linux-arm64` | 主流 Linux 发行版（自带运行时） | 单文件二进制，`chmod +x` 后直接运行 |
-| `agent-purge-<版本>-linux-<架构>.tar.gz` | 主流 Linux 发行版 | 便携包，含 `.desktop`、图标与免 root 的 `install.sh` |
-| `agent-purge-<版本>-linux-<架构>.deb` | Debian / Ubuntu 及衍生版 | `sudo apt install ./*.deb`，注册 `/usr/bin/agent-purge` 与桌面入口 |
-| `agent-purge-<版本>-linux-<架构>.AppImage` | 主流 Linux 发行版（存在时才有） | 双击或用 `--appimage-extract-and-run` 直接启动控制台 |
-
-下载附件以实际 [GitHub Releases](https://github.com/ZiChuanLan/agent-purge/releases) 为准；未发布的版本没有附件。请核对 SHA-256 和签名状态，未签名程序可能出现系统提示。ZIP 中的 EXE 是薄启动器，不是自带运行时的独立版。
-
-SSH / WSL 等无桌面环境使用 `agent-purge web --no-open`。Web 仅监听本机；Linux 可用 npm / 源码入口或 Release 里的二进制、`.tar.gz`、`.deb`（AppImage 随 runner 能力可选生成），macOS 可用 npm / 源码或 `.dmg` 镜像（`.dmg` 未经 Apple 签名与公证）。平台验证范围见[兼容性说明](docs/reference/compatibility.md)。
-
-控制台右上角的版本角标点开就是升级入口，按安装形态自动选路：独立 EXE 下载并就地热替换、npm 全局安装调 `npm install -g`、**源码检出（`git clone` 后直接 `node bin/agent-purge.mjs`）在安装目录执行 `git pull --ff-only`**，不下载任何发布产物。源码检出的「有没有更新」按上游提交算，版本号没变也会提示；工作区有未提交改动、处于游离 HEAD 或分支没有上游时一律拒绝并说明原因。
-
-</details>
-
-## 人设与模式
-
-人设正文决定要提供给执行器的提示词；名称和说明只用于管理。首次运行会生成 `neutral` 起步模板，你可以在 Web 中直接编辑，也可以创建自己的 Markdown 文件。
+Or run directly without global installation:
 
 ```bash
-agent-purge ls                       # 查看人设
-agent-purge use <id>                 # 切换并同步已选范围
-agent-purge mode append              # 修改全局模式
-agent-purge use <id> --for codex     # 只给 Codex 指定人设
-agent-purge use follow --for codex   # 恢复跟随全局
+npx agent-purge web
 ```
 
-### 四种处理模式
+1. Edit the starter persona template or create a new one in the **Persona Library**.
+2. Go to the **Console**, select your active persona and mode, save, and arm target harnesses.
+3. Follow the harness-specific guidance to reload plugins or start a new session.
 
-| 模式 | 行为 | 注意 |
-|---|---|---|
-| `replace`（默认） | 优先替换宿主身份行，尽量保留其他说明 | 身份识别是近似处理；无法读取宿主文本的启动入口按 strict 执行 |
-| `strict` | 用人设替换可控入口中的宿主文本 | 该入口原有说明也会移除；宿主仍可能添加额外文本 |
-| `append` | 保留宿主说明，另加一份人设 | 不替换原身份，需注意规则冲突 |
-| `off` | 停止相应入口注入 | 全局暂停与单次启动参数的作用范围不同 |
+The default console runs at `http://127.0.0.1:7788`. If that port is reserved or taken, it moves to a free port in `7890–7909` and opens a standalone desktop window. The desktop app is single-instance: launching it again focuses the window that is already open instead of starting a second service or a second page. What closing does (quit or keep the service, and whether to confirm) and WebDAV backup live on the Settings page and apply immediately. On first launch, it will not automatically arm any harness.
 
-**strict 不等于“模型只收到人设”。** 实际角色可能是 `system`、`developer` 或项目上下文，取决于宿主和通道。希望保留宿主说明时，可先试 `append`。
+![agent-purge Console](docs/images/console-desktop.png)
+
+![agent-purge Tool Inspector](docs/images/console-detail.png)
+
+![agent-purge Project Rules](docs/images/project-rules.png)
 
 <details>
-<summary>手写人设示例与存储位置</summary>
+<summary>Other Installation Methods: Windows Installer, Portable Package, Headless Environments</summary>
 
-将以下内容保存为 `~/.agent-purge/personas/concise.md`，然后执行 `agent-purge use concise`：
+| Format | Requirements | Typical Use Case |
+|---|---|---|
+| npm | Node.js 20+ | Standard cross-platform installation and updates |
+| `agent-purge-<version>-setup.exe` | Windows, external Node.js 20+ | GUI installer and uninstaller |
+| `agent-purge-<version>.zip` | Windows, external Node.js 20+ | Portable archive |
+| `agent-purge.exe` | Windows x64, standalone runtime | Fully self-contained portable executable without Node installed |
+| `agent-purge-<version>-linux-x64` / `-linux-arm64` | Major Linux distros, bundled runtime | Single binary; `chmod +x` and run |
+| `agent-purge-<version>-linux-<arch>.tar.gz` | Major Linux distros | Portable archive with `.desktop`, icon, and a root-free `install.sh` |
+| `agent-purge-<version>-linux-<arch>.deb` | Debian / Ubuntu derivatives | `sudo apt install ./*.deb`, registers `/usr/bin/agent-purge` and a desktop entry |
+| `agent-purge-<version>-linux-<arch>.AppImage` | Major Linux distros (only when produced) | Double-click, or run with `--appimage-extract-and-run` |
 
-```markdown
----
-id: concise
-name: 简洁协作
-description: 中文、先结论、修改前先读代码
----
-
-用简体中文协作。先给结论，再给依据。
-修改代码前先阅读现有实现；不确定时明确说明。
-```
-
-只有正文进入提示词。`description` 用于列表说明，旧键 `desc` 仍兼容；Web 编辑会保留未涉及的元数据。高级匹配、排序与数据目录配置见[使用指南](docs/reference/cli.md#persona-files)。
-
-也可参考维护者的 [some-magic 人设仓库](https://github.com/ZiChuanLan/some-magic)。
+Download binaries from [GitHub Releases](https://github.com/ZiChuanLan/agent-purge/releases). Check SHA-256 digests before running. For headless/SSH/WSL environments, run with `agent-purge web --no-open`. The Web interface binds exclusively to loopback (`127.0.0.1`).
 
 </details>
 
-## 应用范围
+## Personas and Modes
 
-只想临时使用，可以通过 agent-purge 启动一次，不必登记常驻通道：
+Persona markdown files define prompts delivered to agents. Name and descriptions are for management purposes.
+
+```bash
+agent-purge ls                       # List available personas
+agent-purge use <id>                 # Switch active persona and sync armed scopes
+agent-purge mode append              # Change global injection mode
+agent-purge use <id> --for codex     # Assign persona specifically to Codex
+agent-purge use follow --for codex   # Restore Codex to follow global persona
+```
+
+### Four Injection Modes
+
+| Mode | Behavior | Notes |
+|---|---|---|
+| `replace` (Default) | Replaces host identity lines while preserving other instructions | Approximate detection; launch-arg harnesses without prompt-reading fall back to strict |
+| `strict` | Replaces controllable host prompt with persona text | Clears existing host instructions; host may still prepend wrapper prompts |
+| `append` | Appends persona text while retaining host instructions | Retains original identity; watch out for conflicting instructions |
+| `off` | Disables prompt injection for target entry points | Global pause vs single-shot flags operate on different scopes |
+
+**Strict does not guarantee the model only receives your persona.** The effective role may be `system`, `developer`, or project context depending on the harness and channel. When in doubt, try `append` first.
+
+## Application Scopes
+
+For one-off tasks, run agents directly via agent-purge without registering persistent channels:
 
 ```bash
 agent-purge codex --mode append
-agent-purge pi --ask "解释这段代码"
-agent-purge codex -- --help          # -- 后的参数交给宿主
+agent-purge pi --ask "Explain this repository"
+agent-purge codex -- --help          # Arguments after -- are passed to the host agent
 ```
 
-要让其他启动入口也读取配置，再按需选择以下通道：
+To arm regular agent launches with your persona, choose from the four available channels:
 
-| 通道 | 做什么 | 生效时机 |
+| Channel | Function | Effective Timing |
 |---|---|---|
-| `install` | 写入宿主的托管配置或插件 | 静态配置需新会话；已加载动态插件下一轮读取 |
-| `shim` | 通过 PATH 中的同名命令转发启动 | 下一次从该命令启动 |
-| `slash` | 安装会话内 `/purge` 扩展 | 取决于宿主扩展和启用状态 |
-| `project` | 写入指定目录的项目规则文件 | 对应目录的新会话 |
+| `install` | Writes managed configs, plugins, or identity context | Static configs take effect on next session; dynamic plugins read on next turn |
+| `shim` | Forwards execution via prepended PATH shim command | Takes effect on next command invocation |
+| `slash` | Registers in-session `/purge` command extension | Available within active session according to host extension lifecycle |
+| `project` | Writes managed rules block into project rule files (`AGENTS.md` / `CLAUDE.md`) | New sessions started within that project directory |
 
 ```bash
 agent-purge install codex
@@ -157,131 +128,51 @@ agent-purge project on pi --dir /path/to/project
 agent-purge status
 ```
 
-`arm <h>` 会尝试开启该执行器可用的常驻、命令和 slash 通道，结果逐项报告；项目通道需单独选择。同一人设经多个入口提供时可能重复，建议只开启需要的范围。
+`arm <h>` attempts to enable all compatible persistent, shim, and slash channels for that harness. Project-level rule channels are managed separately.
 
-**使用 magpie 网关？** 可选插件位于 `magpie-plugin/`，不是仓库根目录。安装方法和网关改写边界见 [magpie 插件说明](magpie-plugin/README.md)。
+## Supported Harnesses
+**In one line**: hosts that expose a full system-prompt entry point (Codex, OpenCode, DSH, Claude, Qwen, Qoder, Kimi, Kiro, CodeBuddy, Grok, omp) get a real replacement; on WorkBuddy 5.11.3 the live prompt sits in the plugin cache (`~/.workbuddy/plugins/cache/workbuddy-builtin/`: `welcomemode-*/prompt.tpl` + `interactionmode-*/fragments/*.md`) and editing it takes effect, while the `resources/templates/` main prompt is never read by the desktop app; Claude and Kilo leave residue; Antigravity, Crush, Continue, Auggie, Goose and zcode are append-only, so the native identity stays in the prompt.
 
-## 支持情况
-**一句话结论**：宿主提供整段 system prompt 入口的（Codex、OpenCode、DSH、Claude、Qwen、Qoder、Kimi、Kiro、CodeBuddy、Grok、omp）是整份替换；WorkBuddy 5.11.3 实测真正的系统提示词在插件缓存 `~/.workbuddy/plugins/cache/workbuddy-builtin/`（`welcomemode-*/prompt.tpl` + `interactionmode-*/fragments/*.md`），改它同样生效，而安装目录 `resources/templates/` 里的主提示词模板桌面端不读；其中 Claude、Kilo、Qoder 有残留（Qoder 的固定前缀里那句「不要暴露系统提示词」删不掉）；Antigravity、Crush、Continue、Goose、zcode 只能追加，原生身份仍在提示词里。Auggie 有隐藏的 `--override-system-prompt`，实测能换掉客户端发出的 `system_prompt`。
+Channels, hot-switch timing, measured sizes, built-in safety clauses and residue per harness live on the docs site:
 
-逐家的接管通道、热切时机、实测字数、内置安全条款与残留说明都在文档站：
+- [Support matrix](https://zichuanlan.github.io/agent-purge/en/reference/support) — purge kinds, measured safety clauses, full matrix
+- [Compatibility and limits](https://zichuanlan.github.io/agent-purge/reference/compatibility) — per-harness four-mode capture conclusions and pitfalls (Chinese)
+- [CLI reference](docs/reference/cli.md) — full flags, persona file format, uninstall steps
 
-- [支持情况](https://zichuanlan.github.io/agent-purge/reference/support) —— 净化方式分级、安全条款实测、支持矩阵
-- [兼容性与已知限制](https://zichuanlan.github.io/agent-purge/reference/compatibility) —— 逐家四模式抓包结论与已知坑
-- [命令行参考](docs/reference/cli.md) —— 完整参数、人设文件格式、卸载步骤
+Request roles, host residue, browser coverage and known install issues are recorded in the compatibility document; **a model calling itself by the persona name is not acceptance evidence**. After installing or updating plugin code the host still needs a reload — config written, tests passing and taking effect in the current session are different states. Windows and WSL/Linux regression runs are done; macOS is still pending on real hardware.
 
-请求角色、宿主残留、浏览器覆盖与已知安装问题统一记录在兼容性文档；**不以模型自称身份作为验收依据**。首次安装或更新插件代码后仍需重新加载宿主——配置写入、历史测试通过、当前会话实际生效是不同状态。Windows 与 WSL/Linux 已执行回归，macOS 尚待实机验证。
+## Pause and Uninstall
 
-## 暂停与卸载
-
-| 目的 | 命令 | 用户人设 |
+| Goal | Command | User Personas |
 |---|---|---|
-| 临时暂停 / 恢复原范围 | `agent-purge pause` / `agent-purge resume` | 保留 |
-| 仅撤销一家常驻配置 | `agent-purge uninstall dsh` | 保留，其他通道不变 |
-| 撤销一家全部已选通道 | `agent-purge disarm dsh` | 保留 |
-| 撤销所有登记的接管 | `agent-purge clean` | 保留 |
+| Temporarily pause / resume all channels | `agent-purge pause` / `agent-purge resume` | Retained |
+| Uninstall single harness persistent config | `agent-purge uninstall dsh` | Retained, other channels untouched |
+| Disarm all channels for a harness | `agent-purge disarm dsh` | Retained |
+| Clean up all registered managed takeovers | `agent-purge clean` | Retained |
 
-卸载 npm 程序时，先撤销接管，再移除程序：
+When uninstalling npm package, clean up managed hooks first:
 
 ```bash
 agent-purge clean
 npm uninstall -g agent-purge
 ```
 
-Windows 安装器卸载也会先撤销接管并保留人设。发生恢复冲突时，保留报错指出的文件和凭据，先比较修改再处理；不要直接删除备份。历史会话中已经发送的内容无法撤回。
+The Windows installer uninstaller also cleanly restores original configurations and preserves user personas.
 
-需要永久删除数据时，先备份，再按[完整卸载说明](docs/reference/cli.md#pause-undo-and-uninstall)操作；`self-uninstall --yes` 与普通卸载不同。
+## Privacy and Usage Boundaries
 
-## 隐私与使用边界
+- **Local governance**: Data defaults to `~/.agent-purge/` (Windows: `C:\Users\<User>\.agent-purge\`). Configurable via `AGENT_PURGE_HOME`. Software upgrades never overwrite user data.
+- **Model requests still connect to the network**: When armed, persona text is sent alongside agent prompts to your configured upstream model provider. Local configuration does not mean offline AI execution.
+- **No privilege escalation or security bypass**: This tool manages configuration entry points and prompts; it does not tamper with host licenses or bypass upstream security controls.
 
-- **本机管理**：默认数据目录为 `~/.agent-purge/`；Windows 对应 `C:\Users\<用户>\.agent-purge\`。可通过 `AGENT_PURGE_HOME` 调整，程序升级不会覆盖这份目录。
-- **模型请求仍会联网**：启用后，人设会随宿主请求发送给其配置的模型服务；本地管理不等于离线运行。更新检查也会访问 GitHub。
-- **不直接修改宿主权限**：项目管理提示词和配置入口，不破解宿主、不绕过授权；不保证改写后的模型行为。
-- **只在有权管理的环境使用**：Web 仅监听 `127.0.0.1`，不要直接暴露到公网。完整要求见下方声明。
+## Legal and Disclaimer
 
-## 开发与文档
+- **Authorized Use Only**: Comply with applicable laws and the terms of service of your host tools and model providers. Do not use for unauthorized access, data exfiltration, or illegal activities.
+- **Assess Risks Before Use**: Prompt modifications alter model behavior and tool invocations. Always test in isolated environments and verify critical outputs.
+- **Provided AS-IS**: Licensed under the [MIT License](LICENSE). Refer to [docs/LEGAL.md](docs/LEGAL.md) for full legal statements.
 
-```bash
-npm ci --ignore-scripts
-npm run check:repo
-npm test
-```
+## License and Community
 
-| 文档 | 内容 |
-|---|---|
-| [使用指南](docs/reference/cli.md) | 人设文件、分家配置、通道、项目规则、恢复与常见问题 |
-| [兼容性与限制](docs/reference/compatibility.md) | 实测版本、平台范围、请求证据与已知问题 |
-| [参与开发](CONTRIBUTING.md) | 目录结构、测试命令与提交规范 |
-| [架构约定](docs/reference/architecture.md) | 模块边界、配置语义和界面规范 |
-| [发布流程](docs/releasing.md) | 构建、安装验收与发行检查 |
+Licensed under the [MIT License](LICENSE). Full legal statements are in [docs/LEGAL.md](docs/LEGAL.md).
 
-回归测试保留在 `test/`，临时日志与构建产物不进入源码仓库。
-
-## 免责与合规声明
-
-> [!WARNING]
-> ### 免责声明与合规守则
-> 1. 本项目仅为本地多宿主配置管理与开发调试工具，旨在帮助开发者统一管理合法工作人设。
-> 2. 软件本身不提供、不分发任何用于越狱、对抗安全审查或侵犯第三方权益的提示词载荷。
-> 3. 使用者须自行对其使用的提示词内容及操作后果负责，严禁将本项目用于未经授权的系统访问、安全对抗或违反模型服务商使用协议的活动。
-> 4. 作者不对任何滥用、数据丢失、服务中断或违法违规行为承担法律责任。
-
-- **合法、授权使用**：请遵守适用法律、宿主及模型服务条款，不用于未经授权的访问、攻击、数据窃取或其他违法活动。
-- **使用前评估风险**：提示词改写可能影响模型行为。请先备份配置、在隔离环境测试，并审核重要操作与输出。
-- **按现状提供**：软件的许可、保证排除与责任限制以 [MIT LICENSE](LICENSE) 为准；本说明不附加与其冲突的授权限制。
-
-<details>
-<summary><strong>展开完整声明：许可、使用责任、数据隐私与第三方关系</strong></summary>
-
-<!-- legal-body:start -->
-# Legal Disclaimer and Compliance
-
-### License and scope
-
-agent-purge configures persona and prompt entry points in coding agents that the user is authorized to manage. The project uses the [MIT License](LICENSE). This statement explains its purpose, risks, and user responsibilities; it does not replace the LICENSE or impose additional restrictions on the scope of MIT authorization. When copying, modifying, or distributing the software, retain the copyright and license notices required by the LICENSE.
-
-### Lawful, authorized use
-
-This project is a local multi-host configuration management and development debugging tool, intended to help developers manage legitimate working personas consistently. The software itself neither provides nor distributes prompt payloads for jailbreaking, adversarial safety circumvention, or infringing third-party rights.
-
-Users must comply with applicable laws and regulations, the terms of host software and model services, and relevant third-party permissions. Use for unauthorized system access, security attacks, data theft, privacy violations, or other unlawful or improper activities is strictly prohibited. Installing or using this tool does not grant authorization to operate third-party systems, use others' data, or invoke model services. Users are responsible for their prompt content and the consequences of their actions.
-
-### Configuration and model behavior risks
-
-Prompt rewriting can change model output, tool-calling tendencies, and existing workflows. Strict replacement can also remove existing instructions from controllable entry points. This project does not guarantee that model output is accurate, safe, lawful, or suitable for any particular purpose, and does not replace host permission controls, sandboxes, human review, or safety policies.
-
-Before using it on important projects, back up configurations and test in an isolated environment. Review model output before sensitive operations. If restoration encounters a conflict, keep the original file and recovery credentials; do not simply delete the backup.
-
-### Data and network
-
-Personas and configuration are stored locally by default, but when enabled they are sent with host requests to the configured model service. Update checks, software installation, and host operation may access external networks. Do not put keys, personal information, or confidential data in personas if they should not be sent to the service provider. This tool does not provide complete network isolation or data loss prevention.
-
-### Warranty and liability
-
-The software is provided "as is" under the LICENSE, without the express or implied warranties listed there. Users should assess their own use cases, safeguard credentials, and review the results. To the extent permitted by applicable law, the exclusions of warranties and limitations of liability for authors and contributors are governed by the LICENSE. This statement does not exclude liability that cannot legally be excluded.
-
-### Third-party independence
-
-This independently developed tool has no implied affiliation, authorization, partnership, or endorsement relationship with the supported coding agents, model providers, or their affiliates. Product names and marks belong to their respective owners. Compatibility descriptions do not imply third-party approval or warranty of this project.
-
-### Third-party components
-
-The Windows thin package and installer include `WebView2Loader.dll` from the Microsoft.Web.WebView2 SDK and use it to call the local Microsoft Edge WebView2 Runtime to display the console window. The single-file `agent-purge.exe` includes the Bun runtime. These components and their names and marks belong to their respective owners and are distributed and used under their respective license terms. Without WebView2, the program falls back to the local Chrome or Edge application-window mode; the components above are not involved in that case.
-<!-- legal-body:end -->
-
-</details>
-
-完整声明也可在 [docs/LEGAL.md](docs/LEGAL.md) 单独阅读。
-
-## 许可与社区
-
-许可文件：[MIT LICENSE](LICENSE)。使用声明见上节及 [docs/LEGAL.md](docs/LEGAL.md)。
-
-感谢 [LINUX DO](https://linux.do) 社区，以及所有报告问题、补充适配和参与改进的使用者。
-
-<details>
-<summary>Star History</summary>
-
-[![Star History](https://api.star-history.com/svg?repos=ZiChuanLan/agent-purge&type=Date)](https://star-history.com/#ZiChuanLan/agent-purge&Date)
-
-</details>
+Special thanks to the [LINUX DO](https://linux.do) community and all contributors who report issues and enhance compatibility.
